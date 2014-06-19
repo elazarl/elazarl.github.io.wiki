@@ -98,7 +98,55 @@ What happens when someone needs a memory page? The simpler path happens before m
 
 This approach wouldn't scale when multiple CPUs are trying to fetch the `free_page_ranges` list. In order to reduce contention, each CPU maintains its own page_buffer. The page buffer, is a simple stack, of up to 512 free pages owned by a particular CPU. When allocating a page, the CPU would take the topmost free page, when free'ing a page, the CPU would add it to the top. No synchronization is needed, since this data structure is kept per CPU.
 
-What happens when the page buffer is empty? In this case the CPU would refill it with at least 1 megabyte of pages in `refill_page_buffer`.
+Let's see that in action. We'll stop OSv after it's loaded
+
+    $ gdb build/debug/loader.elf
+    ...
+    (gdb) connect
+    ...
+    (gdb) # let's make gdb print small arrays
+    (gdb)  set print elements 2
+    (gdb) osv percpu memory::percpu_page_buffer
+    CPU 0:
+    {static max = 512, nr = 248, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
+    CPU 1:
+    {static max = 512, nr = 42, free = {0xffffc00037b8a000, 0xffffc00037b8b000...}}
+    CPU 2:
+    {static max = 512, nr = 92, free = {0xffffc0003f75b000, 0xffffc0003f75c000...}}
+    CPU 3:
+    {static max = 512, nr = 251, free = {0xffffc0003f613000, 0xffffc0003f614000...}}
+
+We can see all the page buffers for all 4 CPUs, which has currently 248, 42, 92 and 251 used pages for each CPU. Let's allocate a page:
+
+    (gdb) p memory::alloc_page() 
+    $2 = (void *) 0xffffc000247c6000
+    (gdb) osv percpu memory::percpu_page_buffer
+    CPU 0:
+    {static max = 512, nr = 247, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
+    CPU 1:
+    {static max = 512, nr = 42, free = {0xffffc00037b8a000, 0xffffc00037b8b000...}}
+    CPU 2:
+    {static max = 512, nr = 92, free = {0xffffc0003f75b000, 0xffffc0003f75c000...}}
+    CPU 3:
+    {static max = 512, nr = 251, free = {0xffffc0003f613000, 0xffffc0003f614000...}}
+
+Note that CPU 0 have given away one free page from his page buffer. Let's free the page
+
+    (gdb) p memory::free_page((void*)(0xffffc000247c6000))
+    $3 = void
+    (gdb) osv percpu memory::percpu_page_buffer
+    CPU 0:
+    {static max = 512, nr = 248, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
+    CPU 1:
+    {static max = 512, nr = 42, free = {0xffffc00037b8a000, 0xffffc00037b8b000...}}
+    CPU 2:
+    {static max = 512, nr = 92, free = {0xffffc0003f75b000, 0xffffc0003f75c000...}}
+    CPU 3:
+    {static max = 512, nr = 251, free = {0xffffc0003f613000, 0xffffc0003f614000...}}
+
+Indeed, the page is back to CPU 0's page buffer.
+
+What happens when the page buffer is empty? In this case the CPU would refill it with at least 1 megabyte of pages in `refill_page_buffer`. Let's see that in action
 
 What happens when the page buffer is full, and the CPU tries to free a page? This page is added to the global `free_page_ranges`.
 

@@ -146,7 +146,43 @@ Note that CPU 0 have given away one free page from his page buffer. Let's free t
 
 Indeed, the page is back to CPU 0's page buffer.
 
-What happens when the page buffer is empty? In this case the CPU would refill it with at least 1 megabyte of pages in `refill_page_buffer`. Let's see that in action
+What happens when the page buffer is empty? In this case the CPU would refill it with at least 1 megabyte of pages in `refill_page_buffer`. Let's see that in action. We'll write a short python script that would drain all the free pages:
+
+    (gdb) pi
+    >>> for i in range(248):
+    ...   gdb.parse_and_eval('memory::alloc_page()')
+    ... 
+    <gdb.Value object at 0x7f0f40034a30>
+    ...
+    >>>
+
+Indeed, the number of free pages in CPU 0's buffer is zero:
+
+    (gdb) osv percpu memory::percpu_page_buffer
+    CPU 0:
+    {static max = 512, nr = 0, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
+    CPU 1:
+    {static max = 512, nr = 42, free = {0xffffc00037b8a000, 0xffffc00037b8b000...}}
+    CPU 2:
+    {static max = 512, nr = 92, free = {0xffffc0003f75b000, 0xffffc0003f75c000...}}
+    CPU 3:
+    {static max = 512, nr = 251, free = {0xffffc0003f613000, 0xffffc0003f614000...}}
+
+Now let's allocate another page
+
+    (gdb) p memory::alloc_page()
+    $3 = (void *) 0xffffc00023d44000
+    (gdb) osv percpu memory::percpu_page_buffer
+    CPU 0:
+    {static max = 512, nr = 255, free = {0xffffc00023c45000, 0xffffc00023c46000...}}
+    CPU 1:
+    {static max = 512, nr = 42, free = {0xffffc00037b8a000, 0xffffc00037b8b000...}}
+    CPU 2:
+    {static max = 512, nr = 92, free = {0xffffc0003f75b000, 0xffffc0003f75c000...}}
+    CPU 3:
+    {static max = 512, nr = 251, free = {0xffffc0003f613000, 0xffffc0003f614000...}}
+
+Indeed, anohter megabyte of free pages is retrieved from the global free pages list.
 
 What happens when the page buffer is full, and the CPU tries to free a page? This page is added to the global `free_page_ranges`.
 

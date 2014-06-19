@@ -32,6 +32,7 @@ In our case, each free memory range header would contain pointers to the descend
 
 So at the end of the day, after the system boots, we have a red-black-tree that looks like this:
 
+![Intrinsic Tree Illustration](https://raw.githubusercontent.com/elazarl/elazarl.github.io/master/images/intrinsic_tree.png)
 
 Each brown rectangle is a free memory page. The small brown rectangle is the header at the beginning of each page, which points to two other descendant page. Since free ranges are ordered by their physical address, each free range would point to one range in a higher address, and one range at a lower address.
 

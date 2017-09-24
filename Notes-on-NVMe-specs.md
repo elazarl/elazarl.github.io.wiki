@@ -23,9 +23,10 @@ Multiple controllers can share physical memory blocks, and can speak to multiple
 hosts (coordination between hosts is not in NVMe's scope).
 
 Chunks of memory are divided into distinct "namespaces" (which are kind-of like
-partitions, in a regular drive).
+partitions, in a regular drive). Each host and controller can write to multiple
+namespaces.
 
-### Share-nothing in Typical flow
+### CPUs Share-nothing in Typical flow
 
 The usual usage of NVMe should be:
 

@@ -86,7 +86,7 @@ is not cached and non-volatile.
 
 ### Sanitize = burn all data
 
-I don't really like the name, which gives the impression of something of a more limited
+I don't really like the name, which gives the impression of something with a more limited
 scope.
 
 Smart thing which is standardized, if you need to erase data fast,

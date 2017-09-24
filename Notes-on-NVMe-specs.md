@@ -79,6 +79,24 @@ Each queue can have its own priority.
 Very useful for, e.g., WAL which should be sent to disk ASAP, and
 compaction which can finish at its leisure.
 
+### Metadata
+
+Controller can attach metadata for each block.
+
+Metadata is guaranteed to be changed atomically with the block
+
+Ideal for Full Disk Encryption, and error correction/discovery/
+
+I wonder if it's useful for other things.
+
+Speaking of CRC
+
+### PRACT
+
+Protection information can let the controller compute CRC for each
+block, verify their integrity, and fail in case of integrity errors
+without host intervention/
+
 ### "O_DIRECT", FUA=Force Unit Access
 
 Standard way to ask controller to make sure your write

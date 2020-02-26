@@ -25,4 +25,15 @@ language features, or the admirable standard library.
 
 ## Examples
 
+Following my own advice, I'll try not to rewrite the criticism, but to give references
+to others who explained those much better than I did.
+
 ### Implementation Issues
+
+#### Toolchain
+
+While I'd avoid the tone and the provocative title, the main point of this
+[blog post](http://dtrace.org/blogs/wesolows/2014/12/29/golang-is-trash/) remains.
+Reinventing the entire C toolchain, has costs, which we still pay to this day.
+
+Have a third party IR have been chosen, we would have much better codegen now.
